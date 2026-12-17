@@ -4,29 +4,35 @@
 <meta name="claude:search" content="A daily bone guessing game for medical students, in the style of Globle. Guess the mystery bone on a rotatable 3D skeleton; colours and warmer or colder hints show how close you are.">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e9eef1;--ink:#132530;--soft:#52687a;--line:#c3d0d9;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1b23;--ink:#e5eef3;--soft:#93a9b8;--line:#2a3f4d;--card:#172833;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0f1b23;--ink:#e5eef3;--soft:#93a9b8;--line:#2a3f4d;--card:#172833;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif}
+:root{--bg:#03080c;--ink:#d3eefb;--soft:#7ea5ba;--line:#17404f;--card:#071319;--glow:#5fd4ff;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 650px at 25% 0,#0b2431 0,transparent 62%),var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif}
 main{display:grid;grid-template-columns:1fr 360px;gap:16px;padding:16px;max-width:1200px;margin:auto}
 @media(max-width:760px){main{grid-template-columns:1fr}}
-#view{position:relative;height:min(82vh,820px);background:radial-gradient(#1d3a4c,#06111a);border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+#view{position:relative;height:min(82vh,820px);background:radial-gradient(ellipse at 50% 42%,#10374d 0,#051722 52%,#010508 100%);border:1px solid #1d5870;border-radius:10px;box-shadow:0 0 24px rgba(40,150,200,.25),inset 0 0 60px rgba(0,0,0,.65);overflow:hidden;touch-action:none;cursor:grab}
 @media(max-width:760px){#view{height:58vh}}
-#tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
-input[aria-invalid=true]{border-color:#c0392b;outline:1px solid #c0392b}
-button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
-button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-h1{margin:0 0 4px;font-size:2rem}p{margin:6px 0;color:var(--soft)}
+#view::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(120,200,255,.04) 0 1px,transparent 1px 3px)}
+.mk{position:absolute;left:14px;top:12px;font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--glow);opacity:.85;pointer-events:none;text-shadow:0 0 8px rgba(95,212,255,.7)}
+#tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:2}
+button,input{font:inherit;color:var(--ink);background:rgba(8,26,35,.75);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--glow)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:1px}
+button[aria-pressed=true]{background:var(--glow);border-color:var(--glow);color:#021017;font-weight:700}
+input[aria-invalid=true]{border-color:#ff6b5e;outline:1px solid #ff6b5e}
+h1{margin:0 0 4px;font-size:2rem;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 16px rgba(95,212,255,.55)}
+p{margin:6px 0;color:var(--soft)}a{color:var(--glow)}
 form{display:flex;gap:8px;margin:14px 0 6px}input{flex:1;min-width:0}
 #msg{min-height:3em;color:var(--ink);font-weight:700}
 ol{list-style:none;padding:0;margin:10px 0}li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:4px}
-li i{width:14px;height:14px;border-radius:50%;flex:none}li small{margin-left:auto;color:var(--soft)}
-dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(360px,92vw);text-align:center}dialog::backdrop{background:#0009}
+li i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}li small{margin-left:auto;color:var(--soft);font-family:ui-monospace,Menlo,monospace}
+dialog{background:var(--card);color:var(--ink);border:1px solid #1d5870;border-radius:12px;padding:20px;width:min(360px,92vw);text-align:center;box-shadow:0 0 40px rgba(60,170,220,.3)}dialog::backdrop{background:#000c}
+dialog h2{text-shadow:0 0 14px rgba(95,212,255,.5)}
 #stats{margin:14px 0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
-#show[hidden]{display:none}#stats b{display:block;font-size:1.7rem}
+#stats b{display:block;font:700 1.7rem ui-monospace,Menlo,monospace;color:var(--glow)}
+#show[hidden]{display:none}
 </style></head><body><main>
 <div id="view" tabindex="0" aria-label="3D skeleton. Arrow keys rotate, plus and minus zoom.">
-<div id="tools"><button id="move" aria-pressed="false">Pan</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button></div></div>
+<div class="mk" aria-hidden="true">R &nbsp;AP VIEW</div><div id="tools"><button id="move" aria-pressed="false">Pan</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button></div></div>
 <section><h1>Bonesle</h1><p>Find today’s mystery bone. The redder your guess, the closer it is. A new bone appears at midnight.</p>
 <form id="f"><input id="q" list="names" placeholder="Type a bone, e.g. femur" autocomplete="off" maxlength="60" spellcheck="false" autocapitalize="none" aria-label="Your guess"><datalist id="names"></datalist><button>Guess</button></form>
 <div id="msg" role="status"></div>
@@ -41,7 +47,7 @@ const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const view=$('view'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,200),R=new THREE.WebGLRenderer({antialias:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(R.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x334455,.8));const sun=new THREE.DirectionalLight(0xffffff,.5);cam.add(sun);sun.position.set(3,4,5);scene.add(cam);
-const BASE=0xb9c8d4,bones={};
+const BASE=0xb4d4e6,bones={};
 function add(name,geo,x=0,y=0,z=0){const b=bones[name]||(bones[name]={mat:new THREE.MeshLambertMaterial({color:BASE,side:2}),m:[]});const m=new THREE.Mesh(geo,b.mat);m.position.set(x,y,z);scene.add(m);b.m.push(m);return m}
 function ball(n,x,y,z,a,b=a,c=a){const m=add(n,new THREE.SphereGeometry(1,12,9),x,y,z);m.scale.set(a,b,c);return m}
 function tube(n,p,r,ends=1.5){const v=p.map(a=>V(...a));add(n,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v),20,r,8));if(ends)[v[0],v[v.length-1]].forEach(e=>ball(n,e.x,e.y,e.z,r*ends))}
@@ -52,7 +58,7 @@ const SKEL='9S4AAHsicyI6MC4wMDAyNjYxNTc5ODU4MTEzNTQsIm9yZyI6WzMuNTE1NDcwNjE0NjEy
 for(const p of h.parts){const o=base+p.o,q=new Int16Array(bin.slice(o,o+p.nv*6)),ix=new Uint16Array(bin.slice(o+p.nv*6,o+p.nv*6+p.ni*2)),pos=new Float32Array(p.nv*3);
 for(let i=0;i<pos.length;i++)pos[i]=q[i]*h.s+h.org[i%3];
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();g.computeBoundingSphere();add(p.id,g)}
-bones._cart.mat.color.set(0x7d8d99)})();
+bones._cart.mat.color.set(0x5d7a8a)})();
 const names=Object.keys(bones).filter(n=>n[0]!=='_');
 names.forEach(n=>$('names').append(new Option(n,n)));
 scene.updateMatrixWorld();
@@ -65,8 +71,8 @@ const deck=[...names];for(let i=deck.length-1;i>0;i--){const j=rnd()*(i+1)|0;[de
 const answer=deck[today%names.length];
 let S={day:today,g:[],hist:{}};try{const o=JSON.parse(localStorage.getItem('bonesle3'));if(o&&typeof o==='object'&&o.hist&&typeof o.hist==='object'){const h={};for(const k in o.hist){const d=+k,c=o.hist[k];if(Number.isInteger(d)&&d<=today&&Number.isInteger(c)&&c>0&&c<500)h[d]=c}S={day:today,hist:h,g:o.day===today&&Array.isArray(o.g)?[...new Set(o.g.filter(n=>names.includes(n)))]:[]}}}catch(e){}
 const save=()=>{try{localStorage.setItem('bonesle3',JSON.stringify(S))}catch(e){}};
-const stops=['#9e0f1a','#e4572e','#f2a33a','#f7e08a'].map(c=>new THREE.Color(c));
-function colour(n){if(n===answer)return new THREE.Color('#2fbf71');const t=Math.min(dist(n,answer)/7,1)*3,i=Math.min(t|0,2);return stops[i].clone().lerp(stops[i+1],t-i)}
+const stops=['#ff2a3d','#ff7a2e','#ffc23d','#fff3a0'].map(c=>new THREE.Color(c));
+function colour(n){if(n===answer)return new THREE.Color('#3dff9a');const t=Math.min(dist(n,answer)/7,1)*3,i=Math.min(t|0,2);return stops[i].clone().lerp(stops[i+1],t-i)}
 let byClose=true;
 function render(){
 const g=S.g,won=g.includes(answer);
