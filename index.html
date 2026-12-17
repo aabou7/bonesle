@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonedle</title>
+<meta name="claude:search" content="A daily bone guessing game for medical students, in the style of Globle. Guess the mystery bone on a rotatable 3D skeleton; colours and warmer or colder hints show how close you are.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eef1;--ink:#132530;--soft:#52687a;--line:#c3d0d9;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1b23;--ink:#e5eef3;--soft:#93a9b8;--line:#2a3f4d;--card:#172833;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1b23;--ink:#e5eef3;--soft:#93a9b8;--line:#2a3f4d;--card:#172833;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif}
+main{display:grid;grid-template-columns:1fr 360px;gap:16px;padding:16px;max-width:1200px;margin:auto}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+#view{position:relative;height:min(82vh,820px);background:radial-gradient(#1d3a4c,#06111a);border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+@media(max-width:760px){#view{height:58vh}}
+#tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h1{margin:0 0 4px;font-size:2rem}p{margin:6px 0;color:var(--soft)}
+form{display:flex;gap:8px;margin:14px 0 6px}input{flex:1;min-width:0}
+#msg{min-height:3em;color:var(--ink);font-weight:700}
+ol{list-style:none;padding:0;margin:10px 0}li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:4px}
+li i{width:14px;height:14px;border-radius:50%;flex:none}li small{margin-left:auto;color:var(--soft)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(360px,92vw);text-align:center}dialog::backdrop{background:#0009}
+#stats{margin:14px 0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+#show[hidden]{display:none}#stats b{display:block;font-size:1.7rem}
+</style></head><body><main>
+<div id="view" tabindex="0" aria-label="3D skeleton. Arrow keys rotate, plus and minus zoom.">
+<div id="tools"><button id="move" aria-pressed="false">Pan</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button></div></div>
+<section><h1>Bonedle</h1><p>Find today’s mystery bone. The redder your guess, the closer it is. A new bone appears at midnight.</p>
+<form id="f"><input id="q" list="names" placeholder="Type a bone, e.g. femur" autocomplete="off" aria-label="Your guess"><datalist id="names"></datalist><button>Guess</button></form>
+<div id="msg" role="status"></div>
+<button id="show" hidden>View stats</button>
+<dialog id="win" aria-labelledby="wt"><h2 id="wt"></h2><p>Come back tomorrow for a new bone.</p><div id="stats"></div><button id="close">Close</button></dialog>
+<div><button id="bc" aria-pressed="true">Closest first</button> <button id="bo" aria-pressed="false">Guess order</button></div>
+<ol id="list"></ol>
+<p>Drag to rotate. Scroll, pinch or double-click to zoom in on the spot you point at. Right-drag or two-finger drag to move, or turn on Pan to drag the view around. Tap a guess to zoom to it. Left and right bones count as one.</p></section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const view=$('view'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,200),R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(R.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,.8));const sun=new THREE.DirectionalLight(0xffffff,.5);cam.add(sun);sun.position.set(3,4,5);scene.add(cam);
+const BASE=0xb9c8d4,bones={};
+function add(name,geo,x=0,y=0,z=0){const b=bones[name]||(bones[name]={mat:new THREE.MeshLambertMaterial({color:BASE,side:2}),m:[]});const m=new THREE.Mesh(geo,b.mat);m.position.set(x,y,z);scene.add(m);b.m.push(m);return m}
+function ball(n,x,y,z,a,b=a,c=a){const m=add(n,new THREE.SphereGeometry(1,12,9),x,y,z);m.scale.set(a,b,c);return m}
+function tube(n,p,r,ends=1.5){const v=p.map(a=>V(...a));add(n,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v),20,r,8));if(ends)[v[0],v[v.length-1]].forEach(e=>ball(n,e.x,e.y,e.z,r*ends))}
+function vert(n,y,r){add(n,new THREE.CylinderGeometry(r,r,r*.75,12),0,y,-.35);tube(n,[[0,y,-.5],[0,y-.08,-.5-r*1.3]],r*.22);tube(n,[[-r*1.4,y,-.45],[r*1.4,y,-.45]],r*.16)}
+ball('Frontal bone',0,16.62,.3,.6,.48,.45);ball('Occipital bone',0,16.35,-.52,.55,.48,.36);ball('Maxilla',0,15.72,.55,.34,.2,.22);
+vert('Atlas (C1)',15.15,.25);vert('Axis (C2)',14.93,.23);
+for(let i=0;i<5;i++)vert(`C${i+3} vertebra`,14.72-i*.2,.19);
+for(let i=0;i<12;i++)vert(`T${i+1} vertebra`,13.75-i*.29,.21+i*.008);
+for(let i=0;i<5;i++)vert(`L${i+1} vertebra`,10.18-i*.36,.34);
+add('Sacrum',new THREE.ConeGeometry(.55,1.15,10),0,7.98,-.4).rotation.x=Math.PI;
+tube('Coccyx',[[0,7.4,-.42],[0,7.05,-.25]],.08);
+tube('Sternum',[[0,13.25,.72],[0,12.3,.82],[0,11.15,.8]],.17,1);
+tube('Hyoid',[[-.28,14.85,.15],[0,14.8,.42],[.28,14.85,.15]],.05);
+tube('Mandible',[[-.55,15.95,.05],[-.5,15.42,.1],[-.28,15.27,.55],[0,15.24,.68],[.28,15.27,.55],[.5,15.42,.1],[.55,15.95,.05]],.085);
+for(const s of[-1,1]){
+const T=(n,p,r,e)=>tube(n,p.map(a=>[a[0]*s,a[1],a[2]]),r,e),B=(n,x,...a)=>ball(n,x*s,...a);
+B('Parietal bone',.3,16.82,-.13,.42,.42,.55);B('Temporal bone',.62,16.26,-.08,.15,.33,.42);B('Zygomatic bone',.46,15.98,.52,.17,.15,.18);B('Nasal bone',.07,16.1,.74,.06,.18,.07);
+[.75,1.05,1.3,1.45,1.55,1.62,1.65,1.65,1.6,1.48,1.2,.95].forEach((w,i)=>{const y=13.75-i*.29,p=[[.15,y,-.45],[w*.7,y-.12,-.62],[w,y-.45,0]];if(i<10)p.push([w*.75,y-.72,.55],[i<7?.17:.45+(i-7)*.2,i<7?y-.85:11.05-(i-7)*.33,.76]);T(`Rib ${i+1}`,p,.065,1)});
+T('Clavicle',[[.18,13.45,.72],[.8,13.68,.65],[1.35,13.68,.2],[1.95,13.78,-.05]],.09);
+const sh=new THREE.Shape();sh.moveTo(.55*s,13.5);sh.lineTo(1.85*s,13.4);sh.lineTo(.8*s,11.85);add('Scapula',new THREE.ShapeGeometry(sh),0,0,-.78);
+T('Scapula',[[.55,13.05,-.82],[1.4,13.4,-.85],[1.95,13.68,-.2]],.07);
+T('Humerus',[[2.08,13.4,0],[2.2,12,0],[2.37,10.45,0]],.14,1.8);
+T('Radius',[[2.56,10.12,.06],[2.92,7.8,.1]],.085,1.6);T('Ulna',[[2.22,10.35,-.08],[2.55,7.8,0]],.085,1.6);
+[['Scaphoid',2.93,7.56],['Lunate',2.73,7.56],['Triquetrum',2.53,7.56],['Trapezium',3.06,7.33],['Trapezoid',2.88,7.34],['Capitate',2.71,7.33],['Hamate',2.52,7.34]].forEach(c=>B(c[0],c[1],c[2],.06,.095));B('Pisiform',2.48,7.54,.24,.07);
+[[3.14,3.5,7.2,6.72],[2.9,3.02,7.18,6.45],[2.73,2.78,7.16,6.4],[2.57,2.55,7.16,6.45],[2.43,2.32,7.18,6.55]].forEach(([a,b,y,e],i)=>{const o=['1st','2nd','3rd','4th','5th'][i],f=['thumb','index finger','middle finger','ring finger','little finger'][i];T(`${o} metacarpal`,[[a,y,.08],[b,e,.1]],.047,1.3);const d=b-a,seg=(k,u,v,r)=>T(`${k} phalanx of ${f}`,[[b+d*u,e-u,.11],[b+d*v,e-v,.11]],r,1.2);if(i){seg('Proximal',.12,.46,.04);seg('Middle',.57,.77,.034);seg('Distal',.87,1.01,.028)}else{seg('Proximal',.12,.4,.045);seg('Distal',.53,.74,.036)}});
+const il=B('Hip bone',.88,8.42,-.12,.55,.62,.16);il.rotation.y=.5*s;
+T('Hip bone',[[1,8.1,-.05],[.6,7.6,.3],[.14,7.35,.55],[.3,6.95,.3],[.75,6.95,0],[1,7.7,-.05]],.11);
+T('Femur',[[.72,7.65,0],[1.18,7.45,0],[1.02,6.4,0],[.7,4.45,0]],.18,1.6);
+B('Patella',.68,4.32,.36,.19,.22,.11);
+T('Tibia',[[.66,4.05,0],[.6,2.4,.04],[.56,.82,0]],.16,1.7);T('Fibula',[[1.02,3.85,-.14],[.95,.62,-.08]],.07,1.7);
+B('Talus',.66,.6,.08,.2,.16,.23);B('Calcaneus',.72,.3,-.3,.2,.22,.4);B('Navicular',.57,.46,.43,.19,.14,.09);B('Cuboid',.91,.32,.48,.13,.14,.18);
+B('Medial cuneiform',.4,.36,.68,.075,.14,.13);B('Intermediate cuneiform',.57,.43,.66,.07,.11,.11);B('Lateral cuneiform',.73,.39,.68,.07,.12,.12);
+[.38,.56,.72,.88,1.04].forEach((x,i)=>{const e=1.55-i*.07;const o=['1st','2nd','3rd','4th','5th'][i],f=['big toe','second toe','third toe','fourth toe','little toe'][i];T(`${o} metatarsal`,[[x,.33,.88],[x*1.1-.04,.14,e]],.055,1.3);const seg=(k,u,v,r)=>T(`${k} phalanx of ${f}`,[[x*1.12-.04,.11,e+u],[x*1.15-.05,.09,e+v]],r,1.2);if(i){seg('Proximal',.11,.25,.038);seg('Middle',.33,.39,.033);seg('Distal',.47,.52,.028)}else{seg('Proximal',.13,.33,.07);seg('Distal',.45,.57,.06)}});
+}
+const names=Object.keys(bones);
+names.forEach(n=>$('names').append(new Option(n,n)));
+scene.updateMatrixWorld();
+names.forEach(n=>{const b=bones[n];b.p=[];b.m.forEach(m=>{const a=m.geometry.attributes.position,k=Math.max(1,a.count/30|0);for(let i=0;i<a.count;i+=k)b.p.push(V().fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld))})});
+const dist=(a,b)=>{let d=1e9;for(const p of bones[a].p)for(const q of bones[b].p)d=Math.min(d,p.distanceToSquared(q));return Math.sqrt(d)};
+// Daily bone: shuffled cycle, so no repeats until every bone has appeared
+const now=new Date(),today=Math.round(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+let seed=Math.floor(today/names.length)*7919+17;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+const deck=[...names];for(let i=deck.length-1;i>0;i--){const j=rnd()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+const answer=deck[today%names.length];
+let S={day:today,g:[],hist:{}};try{const o=JSON.parse(localStorage.getItem('bonedle2'));if(o&&o.hist){S=o;if(S.day!==today){S.day=today;S.g=[]}}}catch(e){}
+const save=()=>{try{localStorage.setItem('bonedle2',JSON.stringify(S))}catch(e){}};
+const stops=['#9e0f1a','#e4572e','#f2a33a','#f7e08a'].map(c=>new THREE.Color(c));
+function colour(n){if(n===answer)return new THREE.Color('#2fbf71');const t=Math.min(dist(n,answer)/7,1)*3,i=Math.min(t|0,2);return stops[i].clone().lerp(stops[i+1],t-i)}
+let byClose=true;
+function render(){
+const g=S.g,won=g.includes(answer);
+g.forEach(n=>bones[n].mat.color.copy(colour(n)));
+const rows=g.map((n,i)=>({n,i,d:n===answer?-1:dist(n,answer)}));if(byClose)rows.sort((a,b)=>a.d-b.d);
+$('list').innerHTML=rows.map(r=>`<li><button data-n="${r.n}"><i style="background:#${colour(r.n).getHexString()}"></i>${r.n}<small>#${r.i+1}${r.n!==answer&&r.d<.1?' · touching':''}</small></button></li>`).join('');
+const l=g[g.length-1],p=g[g.length-2];let m='Make your first guess.';
+if(won)m=`Correct: ${answer}. Come back tomorrow for a new bone.`;else if(l){m=l+': ';if(p){const x=dist(l,answer)-dist(p,answer);m+=Math.abs(x)<.02?`about the same as ${p}.`:`${x<0?'warmer':'colder'} than ${p}.`}else m+='now try another and see if you get warmer.'}
+$('msg').textContent=m;$('q').disabled=won;
+const days=Object.keys(S.hist).map(Number);let d=S.hist[today]?today:today-1,streak=0;while(S.hist[d]){streak++;d--}
+const avg=days.length?(days.reduce((a,k)=>a+S.hist[k],0)/days.length).toFixed(1):0;
+$('show').hidden=!won;$('wt').textContent=`Correct: ${answer}`;$('stats').innerHTML=`<div><b>${streak}</b>day streak</div><div><b>${g.length}</b>guesses today</div><div><b>${avg}</b>average over ${days.length} game${days.length==1?'':'s'}</div>`;
+}
+$('f').onsubmit=e=>{e.preventDefault();if(now.toDateString()!==new Date().toDateString())return location.reload();
+const v=$('q').value.trim().toLowerCase();if(!v||S.g.includes(answer))return;
+const hit=names.find(n=>n.toLowerCase()===v)||(names.filter(n=>n.toLowerCase().includes(v)).length==1&&names.find(n=>n.toLowerCase().includes(v)));
+if(!hit)return $('msg').textContent='Choose a bone from the suggestions.';
+$('q').value='';if(S.g.includes(hit))return $('msg').textContent=`You’ve already guessed ${hit}.`;
+S.g.push(hit);if(hit===answer)S.hist[today]=S.g.length;save();render();if(hit===answer)$('win').showModal()};
+$('show').onclick=()=>$('win').showModal();$('close').onclick=()=>$('win').close();
+for(const[id,v]of[['bc',true],['bo',false]])$(id).onclick=()=>{byClose=v;$('bc').setAttribute('aria-pressed',v);$('bo').setAttribute('aria-pressed',!v);render()};
+let th=0,ph=1.52,rad=31;const tg=V(0,8.6,0);
+function draw(){cam.position.set(tg.x+rad*Math.sin(ph)*Math.sin(th),tg.y+rad*Math.cos(ph),tg.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tg);R.render(scene,cam)}
+// zoom keeps the point at (cx, cy) on screen fixed; without one it zooms on the centre
+const zoom=(f,cx,cy)=>{const n=Math.min(55,Math.max(1.5,rad*f));if(cx!==undefined){const r=view.getBoundingClientRect(),s=1-n/rad;pan(-(cx-r.left-r.width/2)*s,-(cy-r.top-r.height/2)*s)}rad=n;draw()};
+const pan=(x,y)=>{const k=rad*.63/view.clientHeight;tg.addScaledVector(V(1,0,0).applyQuaternion(cam.quaternion),-x*k).addScaledVector(V(0,1,0).applyQuaternion(cam.quaternion),y*k);draw()};
+const reset=()=>{th=0;ph=1.52;rad=cam.aspect<.6?19/cam.aspect:31;tg.set(0,8.6,0);draw()};
+const P=new Map();
+view.onpointerdown=e=>{if(e.target.closest('button'))return;view.setPointerCapture(e.pointerId);P.set(e.pointerId,e)};
+view.onpointerup=view.onpointercancel=e=>P.delete(e.pointerId);
+view.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;
+if(P.size>1){const q=[...P.values()].find(a=>a.pointerId!==e.pointerId),was=Math.hypot(o.clientX-q.clientX,o.clientY-q.clientY),is=Math.hypot(e.clientX-q.clientX,e.clientY-q.clientY);pan(dx/2,dy/2);zoom(was/(is||1),(e.clientX+q.clientX)/2,(e.clientY+q.clientY)/2)}
+else if(panning||e.buttons&6||e.shiftKey)pan(dx,dy);else{th-=dx*.008;ph=Math.min(3,Math.max(.15,ph-dy*.008));draw()}P.set(e.pointerId,e)};
+view.oncontextmenu=e=>e.preventDefault();
+view.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001),e.clientX,e.clientY)},{passive:false});
+view.ondblclick=e=>{if(!e.target.closest('button'))zoom(.5,e.clientX,e.clientY)};
+view.onkeydown=e=>{const k={ArrowLeft:()=>th-=.2,ArrowRight:()=>th+=.2,ArrowUp:()=>ph=Math.max(.15,ph-.2),ArrowDown:()=>ph=Math.min(3,ph+.2),'+':()=>rad*=.8,'=':()=>rad*=.8,'-':()=>rad*=1.25}[e.key];if(k){e.preventDefault();k();draw()}};
+let panning=false;$('move').onclick=()=>{panning=!panning;$('move').setAttribute('aria-pressed',panning);view.style.cursor=panning?'move':''};
+$('in').onclick=()=>zoom(.75);$('out').onclick=()=>zoom(1.33);$('reset').onclick=reset;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=bones[b.dataset.n].m;tg.copy(m[m.length-1].geometry.boundingSphere.center).multiply(m[m.length-1].scale).add(m[m.length-1].position);rad=5;th=/Atlas|Axis|Occipital|vertebra|Sacrum|Scapula|Coccyx/.test(b.dataset.n)?Math.PI:0;draw()};
+new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}).observe(view);
+const r0=render;render=()=>{r0();draw()};
+cam.aspect=view.clientWidth/view.clientHeight;reset();render();if(S.g.includes(answer))$('win').showModal();
+</script></body></html>
