@@ -137,7 +137,7 @@ if(!r.hit)return bad(`\u201c${shown}\u201d isn\u2019t a bone in this game. Pick 
 const hit=r.hit;$('q').removeAttribute('aria-invalid');$('q').value='';
 if(S.g.includes(hit))return $('msg').textContent=`You\u2019ve already guessed ${hit}.`;
 S.g.push(hit);if(hit===answer)S.hist[today]=S.g.length;save();render();if(hit===answer){openDlg($('win'));countWin()}};
-$('show').onclick;$('how').onclick=()=>openDlg($('help'));$('hclose').onclick=()=>closeDlg($('help'));document.querySelectorAll('dialog').forEach(d=>{d.onclick=e=>{if(e.target===d)closeDlg(d)};d.addEventListener('cancel',e=>{e.preventDefault();closeDlg(d)})});$('close').onclick=()=>closeDlg($('win'));
+$('show').onclick=()=>openDlg($('win'));$('how').onclick=()=>openDlg($('help'));$('hclose').onclick=()=>closeDlg($('help'));document.querySelectorAll('dialog').forEach(d=>{d.onclick=e=>{if(e.target===d)closeDlg(d)};d.addEventListener('cancel',e=>{e.preventDefault();closeDlg(d)})});$('close').onclick=()=>closeDlg($('win'));
 for(const[id,v]of[['bc',true],['bo',false]])$(id).onclick=()=>{byClose=v;$('bc').setAttribute('aria-pressed',v);$('bo').setAttribute('aria-pressed',!v);render()};
 let th=0,ph=1.52,rad=31;const tg=V(0,8.6,0);
 function draw(){cam.position.set(tg.x+rad*Math.sin(ph)*Math.sin(th),tg.y+rad*Math.cos(ph),tg.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tg);R.render(scene,cam)}
