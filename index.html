@@ -25,21 +25,40 @@ form{display:flex;gap:8px;margin:14px 0 6px}input{flex:1;min-width:0}
 #msg{min-height:3em;color:var(--ink);font-weight:700}
 ol{list-style:none;padding:0;margin:10px 0}li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:4px}
 li i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}li small{margin-left:auto;color:var(--soft);font-family:ui-monospace,Menlo,monospace}
-dialog{background:var(--card);color:var(--ink);border:1px solid #1d5870;border-radius:12px;padding:20px;width:min(360px,92vw);text-align:center;box-shadow:0 0 40px rgba(60,170,220,.3)}dialog::backdrop{background:#000c}
+dialog{background:var(--card);color:var(--ink);border:1px solid #1d5870;border-radius:12px;padding:20px;width:min(360px,92vw);text-align:center;box-shadow:0 0 40px rgba(60,170,220,.3)}dialog{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .25s ease,transform .25s ease}dialog.show{opacity:1;transform:none}
+dialog::backdrop{background:#000c;opacity:0;transition:opacity .25s ease}dialog.show::backdrop{opacity:1}
+@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 dialog h2{text-shadow:0 0 14px rgba(95,212,255,.5)}
 #stats{margin:14px 0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
 #stats b{display:block;font:700 1.7rem ui-monospace,Menlo,monospace;color:var(--glow)}
+#help{text-align:left;max-height:86vh;overflow:auto}#help ul{padding-left:20px;margin:8px 0}#help li{margin:6px 0;color:var(--soft)}#help p{color:var(--soft)}#help b{color:var(--ink)}#hclose{margin-top:10px;width:100%}
+.qm{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border:1.5px solid var(--glow);border-radius:50%;color:var(--glow);font:700 13px/1 ui-monospace,Menlo,monospace;text-shadow:0 0 6px rgba(95,212,255,.7)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px -1px 0;box-shadow:0 0 8px currentColor}
 .wc{margin:2px 0 8px;font-size:.92rem;color:var(--glow)}.wc:empty{display:none}
 #show[hidden]{display:none}#show:not([hidden]){display:block;margin:10px 0 14px}
 </style></head><body><main>
 <div id="view" tabindex="0" aria-label="3D skeleton. Arrow keys rotate, plus and minus zoom.">
 <div class="mk" aria-hidden="true">R &nbsp;AP VIEW</div><div id="tools"><button id="move" aria-pressed="false">Pan</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button></div></div>
 <section><h1>Bonesle</h1><p>Find today’s mystery bone. The redder your guess, the closer it is. A new bone appears at midnight.</p>
+<p><button id="how" type="button"><span class="qm" aria-hidden="true">?</span>How to play</button></p>
 <form id="f"><input id="q" list="names" placeholder="Type a bone, e.g. femur" autocomplete="off" maxlength="60" spellcheck="false" autocapitalize="none" aria-label="Your guess"><datalist id="names"></datalist><button>Guess</button></form>
 <div id="msg" role="status"></div>
 <p class="wc"></p>
 <button id="show" hidden>View stats</button>
 <dialog id="win" aria-labelledby="wt"><h2 id="wt"></h2><p>Come back tomorrow for a new bone.</p><p class="wc"></p><div id="stats"></div><button id="close">Close</button></dialog>
+<dialog id="help" aria-labelledby="ht"><h2 id="ht">How to play</h2>
+<p>Find today’s mystery bone. Everyone gets the same bone, and a new one appears at midnight.</p>
+<ul>
+<li>Type a bone name and press <b>Guess</b>. You can guess as many times as you like.</li>
+<li>Each guessed bone changes colour on the skeleton to show how close it is to the answer, measured by how near the two bones sit in the body: <i class="sw" style="background:#ff2a3d"></i>red is very close or touching, <i class="sw" style="background:#ff7a2e"></i>orange is nearer, <i class="sw" style="background:#fff3a0"></i>yellow is far away.</li>
+<li>After your second guess you also see whether you got <b>warmer</b> or <b>colder</b> than your previous guess.</li>
+<li>Find the right bone and it turns <i class="sw" style="background:#3dff9a"></i><b>green</b>.</li>
+<li>Left and right bones count as one. Repeated bones, such as the ribs, vertebrae and finger and toe bones, are grouped, and a grouped guess lights up the whole group.</li>
+<li>Your guesses are listed below the box. Sort them by <b>closest first</b> or in the order you guessed them, and tap one to zoom to it.</li>
+</ul>
+<p><b>Moving around:</b> drag to rotate, scroll or pinch to zoom in on a spot, and use Pan (or right-drag, or two fingers) to move the view.</p>
+<p><b>Stats:</b> after you win, you can see your streak (days in a row), today’s guesses and your average. They are saved in this browser on your device, so there’s no account, but clearing your browser data resets them.</p>
+<button id="hclose" type="button">Got it</button></dialog>
 <div><button id="bc" aria-pressed="true">Closest first</button> <button id="bo" aria-pressed="false">Guess order</button></div>
 <ol id="list"></ol>
 <p>Drag to rotate. Scroll, pinch or double-click to zoom in on the spot you point at. Right-drag or two-finger drag to move, or turn on Pan to drag the view around. Tap a guess to zoom to it. Left and right bones count as one, and repeated bones (ribs, vertebrae, finger and toe bones) are grouped.</p><p style="font-size:.8rem">Skeleton model: <a href="https://github.com/LluisV/Z-Anatomy" style="color:inherit">Z-Anatomy</a> (CC BY-SA 4.0), derived from BodyParts3D (CC BY-SA 2.1 Japan). Simplified and recoloured for this game.</p></section></main>
@@ -117,8 +136,8 @@ if(r.many)return bad(`\u201c${shown}\u201d could be ${r.many.slice(0,4).join(', 
 if(!r.hit)return bad(`\u201c${shown}\u201d isn\u2019t a bone in this game. Pick one from the suggestions.`);
 const hit=r.hit;$('q').removeAttribute('aria-invalid');$('q').value='';
 if(S.g.includes(hit))return $('msg').textContent=`You\u2019ve already guessed ${hit}.`;
-S.g.push(hit);if(hit===answer)S.hist[today]=S.g.length;save();render();if(hit===answer){$('win').showModal();countWin()}};
-$('show').onclick=()=>$('win').showModal();$('close').onclick=()=>$('win').close();
+S.g.push(hit);if(hit===answer)S.hist[today]=S.g.length;save();render();if(hit===answer){openDlg($('win'));countWin()}};
+$('show').onclick;$('how').onclick=()=>openDlg($('help'));$('hclose').onclick=()=>closeDlg($('help'));document.querySelectorAll('dialog').forEach(d=>{d.onclick=e=>{if(e.target===d)closeDlg(d)};d.addEventListener('cancel',e=>{e.preventDefault();closeDlg(d)})});$('close').onclick=()=>closeDlg($('win'));
 for(const[id,v]of[['bc',true],['bo',false]])$(id).onclick=()=>{byClose=v;$('bc').setAttribute('aria-pressed',v);$('bo').setAttribute('aria-pressed',!v);render()};
 let th=0,ph=1.52,rad=31;const tg=V(0,8.6,0);
 function draw(){cam.position.set(tg.x+rad*Math.sin(ph)*Math.sin(th),tg.y+rad*Math.cos(ph),tg.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tg);R.render(scene,cam)}
@@ -142,10 +161,13 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const bx=n
 new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}).observe(view);
 const r0=render;render=()=>{r0();draw()};
 // Daily "players who found it" counter: free public counter service, no account, fails silently if unreachable
+// Dialogs fade in and out
+function openDlg(d){if(d.open)return;d.showModal();d.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add('show');d.scrollTop=0}))}
+function closeDlg(d){if(!d.open)return;d.classList.remove('show');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return d.close();let done=false;const fin=()=>{if(!done){done=true;d.close()}};d.addEventListener('transitionend',e=>{if(e.target===d)fin()});setTimeout(fin,400)}
 const CNT='https://abacus.jasoncameron.dev',NS='bonesle-7q3k2x',FLAG='bonesle-counted';
 async function cnt(op){try{const r=await fetch(`${CNT}/${op}/${NS}/d${today}`);if(r.status===404)return 0;if(!r.ok)return null;const v=(await r.json()).value;return Number.isInteger(v)&&v>=0?v:null}catch(e){return null}}
 function showCount(n){document.querySelectorAll('.wc').forEach(e=>{e.textContent=n==null?'':n===0?'No one has found today\u2019s bone yet.':`${n} ${n==1?'player has':'players have'} found today\u2019s bone.`})}
 async function countWin(){let done=null;try{done=localStorage.getItem(FLAG)}catch(e){}
  let n;if(done===String(today))n=await cnt('get');else{n=await cnt('hit');if(n!=null)try{localStorage.setItem(FLAG,String(today))}catch(e){}}showCount(n)}
-cam.aspect=view.clientWidth/view.clientHeight;reset();render();if(S.g.includes(answer)){$('win').showModal();countWin()}else cnt('get').then(showCount);
+cam.aspect=view.clientWidth/view.clientHeight;reset();render();if(S.g.includes(answer)){openDlg($('win'));countWin()}else cnt('get').then(showCount);
 </script></body></html>
