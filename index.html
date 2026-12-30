@@ -34,13 +34,19 @@ dialog h2{text-shadow:0 0 14px rgba(95,212,255,.5)}
 #help{text-align:left;max-height:86vh;overflow:auto}#help ul{padding-left:20px;margin:8px 0}#help li{margin:6px 0;color:var(--soft)}#help p{color:var(--soft)}#help b{color:var(--ink)}#hclose{margin-top:10px;width:100%}
 .qm{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border:1.5px solid var(--glow);border-radius:50%;color:var(--glow);font:700 13px/1 ui-monospace,Menlo,monospace;text-shadow:0 0 6px rgba(95,212,255,.7)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px -1px 0;box-shadow:0 0 8px currentColor}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+textarea,select{font:inherit;color:var(--ink);background:rgba(8,26,35,.75);border:1px solid var(--line);border-radius:6px;padding:8px 12px}textarea{resize:vertical}
+#fbd{text-align:left;width:min(440px,92vw);max-height:90vh;overflow:auto}#fbd label{display:block;margin:12px 0 4px;color:var(--soft)}#fbd select,#fbd textarea,#fbd input[type=email],#fbd input[type=file]{display:block;width:100%}#fbd .bar{margin-top:12px}
+#fbform{display:block;margin:0}
+.fine{font-size:.8rem}#fbmsg{min-height:1.4em;margin-top:8px}
+.thumb{position:relative;display:inline-block;margin:8px 8px 0 0}.thumb img{height:64px;display:block;border-radius:4px;border:1px solid var(--line)}.thumb button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;padding:0;border-radius:50%;line-height:1}
 .wc{margin:2px 0 8px;font-size:.92rem;color:var(--glow)}.wc:empty{display:none}
 #show[hidden]{display:none}#show:not([hidden]){display:block;margin:10px 0 14px}
 </style></head><body><main>
 <div id="view" tabindex="0" aria-label="3D skeleton. Arrow keys rotate, plus and minus zoom.">
 <div class="mk" aria-hidden="true">R &nbsp;AP VIEW</div><div id="tools"><button id="move" aria-pressed="false">Pan</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button></div></div>
 <section><h1>Bonesle</h1><p>Find today’s mystery bone. The redder your guess, the closer it is. A new bone appears at midnight.</p>
-<p><button id="how" type="button"><span class="qm" aria-hidden="true">?</span>How to play</button></p>
+<p class="bar"><button id="how" type="button"><span class="qm" aria-hidden="true">?</span>How to play</button><button id="fb" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Feedback</button></p>
 <form id="f"><input id="q" list="names" placeholder="Type a bone, e.g. femur" autocomplete="off" maxlength="60" spellcheck="false" autocapitalize="none" aria-label="Your guess"><datalist id="names"></datalist><button>Guess</button></form>
 <div id="msg" role="status"></div>
 <p class="wc"></p>
@@ -59,6 +65,16 @@ dialog h2{text-shadow:0 0 14px rgba(95,212,255,.5)}
 <p><b>Moving around:</b> drag to rotate, scroll or pinch to zoom in on a spot, and use Pan (or right-drag, or two fingers) to move the view.</p>
 <p><b>Stats:</b> after you win, you can see your streak (days in a row), today’s guesses and your average. They are saved in this browser on your device, so there’s no account, but clearing your browser data resets them.</p>
 <button id="hclose" type="button">Got it</button></dialog>
+<dialog id="fbd" aria-labelledby="fbt"><h2 id="fbt">Send feedback</h2>
+<form id="fbform" novalidate>
+<label for="fbk">What is it about?</label><select id="fbk" name="kind"><option>Bug or something broken</option><option>Suggestion</option><option>Anatomy looks wrong or confusing</option><option>Something else</option></select>
+<label for="fbm">Your feedback</label><textarea id="fbm" name="message" rows="5" maxlength="2000" placeholder="Tell us what happened or what you’d like to see"></textarea>
+<label for="fbfiles">Screenshots (optional, up to 3)</label><input id="fbfiles" type="file" accept="image/*" multiple><div id="fbthumbs"></div>
+<label for="fbe">Email, only if you’d like a reply (optional)</label><input id="fbe" name="email" type="email" maxlength="120" autocomplete="email">
+<input name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+<p class="fine">We include your browser type and screen size to help fix problems. Nothing else about you is collected.</p>
+<div id="fbmsg" role="status"></div>
+<div class="bar"><button id="fbsend" type="submit">Send</button><button id="fbcancel" type="button">Close</button></div></form></dialog>
 <div><button id="bc" aria-pressed="true">Closest first</button> <button id="bo" aria-pressed="false">Guess order</button></div>
 <ol id="list"></ol>
 <p>Drag to rotate. Scroll, pinch or double-click to zoom in on the spot you point at. Right-drag or two-finger drag to move, or turn on Pan to drag the view around. Tap a guess to zoom to it. Left and right bones count as one, and repeated bones (ribs, vertebrae, finger and toe bones) are grouped.</p><p style="font-size:.8rem">Skeleton model: <a href="https://github.com/LluisV/Z-Anatomy" style="color:inherit">Z-Anatomy</a> (CC BY-SA 4.0), derived from BodyParts3D (CC BY-SA 2.1 Japan). Simplified and recoloured for this game.</p></section></main>
@@ -161,12 +177,42 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const bx=n
 new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}).observe(view);
 const r0=render;render=()=>{r0();draw()};
 // Daily "players who found it" counter: free public counter service, no account, fails silently if unreachable
+// Feedback form. Messages and screenshots are emailed to you by FormSubmit (free; players need no account).
+// Put your email address, or your FormSubmit alias, between the quotes. Leave empty to keep feedback switched off.
+const FEEDBACK_TO='el/zirima';
+const FBK={files:[]},FB_MAX=3,FB_TOTAL=9e6;
+function fbMsg(t,bad){const m=$('fbmsg');m.textContent=t;m.style.color=bad?'#ff6b5e':''}
+function fbRender(){const t=$('fbthumbs');t.textContent='';FBK.files.forEach((f,i)=>{const d=document.createElement('div');d.className='thumb';const im=new Image();im.alt='Screenshot '+(i+1);im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);const b=document.createElement('button');b.type='button';b.textContent='\u00d7';b.setAttribute('aria-label','Remove screenshot '+(i+1));b.onclick=()=>{FBK.files.splice(i,1);fbRender()};d.append(im,b);t.append(d)})}
+async function shrink(f){if(f.size<1.5e6&&/^image\/(png|jpeg|webp)$/.test(f.type))return f;try{const bm=await createImageBitmap(f),k=Math.min(1,1800/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
+$('fbfiles').onchange=async e=>{const list=[...e.target.files];e.target.value='';fbMsg('');
+ for(const f of list){if(FBK.files.length>=FB_MAX){fbMsg(`You can attach up to ${FB_MAX} screenshots.`,1);break}
+  if(!f.type.startsWith('image/')){fbMsg('Only image files can be attached.',1);continue}
+  const g=await shrink(f);if(g.size>4e6){fbMsg('That image is too large to attach.',1);continue}FBK.files.push(g)}fbRender()};
+$('fb').onclick=()=>{fbMsg('');openDlg($('fbd'))};$('fbcancel').onclick=()=>closeDlg($('fbd'));
+$('fbform').onsubmit=async e=>{e.preventDefault();const f=$('fbform'),msg=f.message.value.trim();
+ if(f._honey.value)return;
+ if(msg.length<5)return fbMsg('Please write a few words about what happened or what you\u2019d like to see.',1);
+ if(f.email.value&&!f.email.checkValidity())return fbMsg('That email address doesn\u2019t look right. You can also leave it empty.',1);
+ if(FBK.files.reduce((a,x)=>a+x.size,0)>FB_TOTAL)return fbMsg('The screenshots are too large together. Remove one.',1);
+ if(!FEEDBACK_TO)return fbMsg('Feedback isn\u2019t switched on for this site yet.',1);
+ let last=0;try{last=+localStorage.getItem('bonesle-fb')||0}catch(x){}
+ if(Date.now()-last<20000)return fbMsg('Please wait a moment before sending another.',1);
+ const fd=new FormData();fd.append('kind',f.kind.value);fd.append('message',msg);if(f.email.value)fd.append('email',f.email.value.trim());
+ fd.append('_subject','Bonesle feedback: '+f.kind.value);fd.append('_captcha','false');fd.append('_template','table');
+ fd.append('context',`game day ${today}, ${S.g.length} guesses, ${innerWidth}x${innerHeight}, ${navigator.userAgent}`);
+ FBK.files.forEach((x,i)=>fd.append('attachment'+(i+1),x,x.name));
+ $('fbsend').disabled=true;fbMsg('Sending\u2026');
+ try{await fetch('https://formsubmit.co/'+FEEDBACK_TO,{method:'POST',body:fd,mode:'no-cors'});
+  try{localStorage.setItem('bonesle-fb',String(Date.now()))}catch(x){}
+  f.reset();FBK.files=[];fbRender();fbMsg('Thank you! Your feedback has been sent.')}
+ catch(x){fbMsg('Couldn\u2019t send. Check your connection and try again.',1)}
+ $('fbsend').disabled=false};
 // Dialogs fade in and out
 function openDlg(d){if(d.open)return;d.showModal();d.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add('show');d.scrollTop=0}))}
 function closeDlg(d){if(!d.open)return;d.classList.remove('show');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return d.close();let done=false;const fin=()=>{if(!done){done=true;d.close()}};d.addEventListener('transitionend',e=>{if(e.target===d)fin()});setTimeout(fin,400)}
-const CNT='https://abacus.jasoncameron.dev',NS='bonesle-7q3k2x',FLAG='bonesle-counted';
-async function cnt(op){try{const r=await fetch(`${CNT}/${op}/${NS}/d${today}`);if(r.status===404)return 0;if(!r.ok)return null;const v=(await r.json()).value;return Number.isInteger(v)&&v>=0?v:null}catch(e){return null}}
-function showCount(n){document.querySelectorAll('.wc').forEach(e=>{e.textContent=n==null?'':n===0?'No one has found today\u2019s bone yet.':`${n} ${n==1?'player has':'players have'} found today\u2019s bone.`})}
+const CNT=['https://abacus.jsn.cam','https://abacus.jasoncameron.dev'],NS='bonesle-7q3k2x',FLAG='bonesle-counted';
+async function cnt(op){for(const host of CNT){try{const r=await fetch(`${host}/${op}/${NS}/d${today}`);if(r.status===404)return 0;if(!r.ok)continue;const v=(await r.json()).value;if(Number.isInteger(v)&&v>=0)return v}catch(e){}}return null}
+function showCount(n){document.querySelectorAll('.wc').forEach(e=>{e.textContent=n==null?'Today\u2019s player count is unavailable right now.':n===0?'No one has found today\u2019s bone yet.':`${n} ${n==1?'player has':'players have'} found today\u2019s bone.`})}
 async function countWin(){let done=null;try{done=localStorage.getItem(FLAG)}catch(e){}
  let n;if(done===String(today))n=await cnt('get');else{n=await cnt('hit');if(n!=null)try{localStorage.setItem(FLAG,String(today))}catch(e){}}showCount(n)}
 cam.aspect=view.clientWidth/view.clientHeight;reset();render();if(S.g.includes(answer)){openDlg($('win'));countWin()}else cnt('get').then(showCount);
