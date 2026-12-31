@@ -16,8 +16,9 @@
 body{margin:0;min-height:100vh;background:radial-gradient(1100px 650px at 25% 0,#0b2431 0,transparent 62%),var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif}
 main{display:grid;grid-template-columns:340px minmax(0,1fr) 300px;grid-template-areas:"top mid right" "left mid right";grid-template-rows:auto 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
 #top{grid-area:top}#left{grid-area:left;min-width:0}#mid{grid-area:mid;min-width:0;display:flex;flex-direction:column;gap:12px}#right{grid-area:right;display:flex;flex-direction:column;gap:14px;min-width:0}
-@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "mid" "left" "right";grid-template-rows:auto}#list{max-height:none!important}}
-#view{position:relative;height:min(78vh,820px);background:radial-gradient(ellipse at 50% 42%,#10374d 0,#051722 52%,#010508 100%);border:1px solid #1d5870;border-radius:10px;box-shadow:0 0 24px rgba(40,150,200,.25),inset 0 0 60px rgba(0,0,0,.65);overflow:hidden;touch-action:none;cursor:grab}
+#actions{display:contents}
+@media(max-width:1000px){main{display:flex;flex-direction:column;gap:10px}#right{display:contents}#top{order:1}#actions{order:2;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#actions .bar{display:contents;margin:0}#actions button{min-width:0;min-height:44px;padding:8px 4px;font-size:14px;text-align:center;white-space:nowrap}@media(max-width:400px){#actions .qm,#actions svg{display:none}}#actions .qm{width:18px;height:18px;margin-right:5px;font-size:12px}#actions svg{margin-right:5px!important}#mid{order:3}#left{order:4}#right>.donate{order:5}.fine2{order:6}#list{max-height:none!important}}
+#view{position:relative;height:clamp(380px,calc(100vh - 215px),820px);background:radial-gradient(ellipse at 50% 42%,#10374d 0,#051722 52%,#010508 100%);border:1px solid #1d5870;border-radius:10px;box-shadow:0 0 24px rgba(40,150,200,.25),inset 0 0 60px rgba(0,0,0,.65);overflow:hidden;touch-action:none;cursor:grab}
 @media(max-width:760px){#view{height:58vh}}
 #view::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(120,200,255,.04) 0 1px,transparent 1px 3px)}
 .mk{position:absolute;left:14px;top:12px;font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--glow);opacity:.85;pointer-events:none;text-shadow:0 0 8px rgba(95,212,255,.7)}
@@ -29,16 +30,16 @@ button[aria-pressed=true]{background:var(--glow);border-color:var(--glow);color:
 input[aria-invalid=true]{border-color:#ff6b5e;outline:1px solid #ff6b5e}
 h1{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:2rem;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 16px rgba(95,212,255,.55)}
 p{margin:6px 0;color:var(--soft)}a{color:var(--glow)}
-form{display:flex;gap:8px;margin:14px 0 6px}#left form{margin:0 0 6px}#top p{margin:4px 0 0}input{flex:1;min-width:0}
+form{display:flex;gap:8px;margin:14px 0 6px}#left form{margin:10px 0 6px}#top p{margin:4px 0 0}input{flex:1;min-width:0}
 #msg{min-height:3em;color:var(--ink);font-weight:700}
-ol{list-style:none;padding:0;margin:10px 0}#list{max-height:calc(100vh - 330px);min-height:140px;overflow:auto;padding-right:4px}li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:4px}
+ol{list-style:none;padding:0;margin:10px 0}#list{max-height:calc(100vh - 300px);overflow:auto;padding-right:4px;margin-bottom:0}li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:4px}
 li i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}li small{margin-left:auto;color:var(--soft);font-family:ui-monospace,Menlo,monospace}
 dialog{background:var(--card);color:var(--ink);border:1px solid #1d5870;border-radius:12px;padding:20px;width:min(360px,92vw);text-align:center;box-shadow:0 0 40px rgba(60,170,220,.3)}dialog{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .25s ease,transform .25s ease}dialog.show{opacity:1;transform:none}
 dialog::backdrop{background:#000c;opacity:0;transition:opacity .25s ease}dialog.show::backdrop{opacity:1}
 @media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 dialog h2{text-shadow:0 0 14px rgba(95,212,255,.5)}
-#stats,#today{margin:14px 0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
-#stats b,#today b{display:block;font:700 1.7rem ui-monospace,Menlo,monospace;color:var(--glow)}
+#stats{margin:14px 0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+#stats b{display:block;font:700 1.7rem ui-monospace,Menlo,monospace;color:var(--glow)}
 #help{text-align:left;max-height:86vh;overflow:auto}#help ul{padding-left:20px;margin:8px 0}#help li{margin:6px 0;color:var(--soft)}#help p{color:var(--soft)}#help b{color:var(--ink)}#hclose{margin-top:10px;width:100%}
 .qm{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border:1.5px solid var(--glow);border-radius:50%;color:var(--glow);font:700 13px/1 ui-monospace,Menlo,monospace;text-shadow:0 0 6px rgba(95,212,255,.7)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px -1px 0;box-shadow:0 0 8px currentColor}
@@ -53,24 +54,24 @@ textarea,select{font:inherit;color:var(--ink);background:rgba(8,26,35,.75);borde
 .donate .pill{display:inline-flex;gap:6px;align-items:center;padding:6px 16px;border-radius:999px;background:rgba(40,160,80,.16);border:1px solid rgba(61,209,111,.4);color:#3dd16f;font-weight:700;text-decoration:none}.donate .pill:hover{background:rgba(40,160,80,.3)}.donate .pill:focus-visible{outline:2px solid #3dd16f;outline-offset:2px}
 .donate small{display:block;margin-top:10px;color:var(--soft)}
 .mark{width:40px;height:40px;flex:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}#today{margin:10px 0 4px}
-.key{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;color:var(--soft)}.key li{display:flex;align-items:center;gap:10px}.key .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
-#right .donate{margin:0}.fine2 p{font-size:.8rem!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}#today{margin:8px 0 2px}.hint{margin:0;text-align:center;font-size:.85rem;color:var(--soft)}
+#right{gap:10px}#right .donate{margin:0;padding:10px 12px}#right .donate h3{font-size:1rem;margin-bottom:2px}#right .donate p{font-size:.82rem;margin:2px 0 8px}#right .donate small{margin-top:6px;font-size:.75rem}.fine2 p{font-size:.72rem!important;margin:3px 0!important;line-height:1.35}
 .wc{margin:2px 0 8px;font-size:.92rem;color:var(--glow)}.wc:empty{display:none}
 #show[hidden]{display:none}#show:not([hidden]){display:block;width:100%}
 </style></head><body><main>
 <header id="top"><h1><img class="mark" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSI1MCUiIGN5PSI0MiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTI0MDVhIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzA1MTcyMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAxMDUwOCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYm4iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmMmZiZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmM2ZTAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZGVmcz48ZyBpZD0iYiI+PGcgaWQ9ImJvbmUiIHRyYW5zZm9ybT0icm90YXRlKC00MCAyNTYgMjU2KSI+PHJlY3QgeD0iMTI4IiB5PSIyMjgiIHdpZHRoPSIyNTYiIGhlaWdodD0iNTYiIHJ4PSIyOCIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjIyMiIgcj0iNDIiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIyOTAiIHI9IjQyIi8+PGNpcmNsZSBjeD0iMzkyIiBjeT0iMjIyIiByPSI0MiIvPjxjaXJjbGUgY3g9IjM5MiIgY3k9IjI5MCIgcj0iNDIiLz48L2c+PC9nPjwvZGVmcz48L2RlZnM+CjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI0OTYiIGhlaWdodD0iNDk2IiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIgc3Ryb2tlPSIjMWQ2YzhjIiBzdHJva2Utd2lkdGg9IjgiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSBzY2FsZSgxKSI+PHVzZSBocmVmPSIjYm9uZSIgZmlsbD0iIzVmZDRmZiIgZmlsbC1vcGFjaXR5PSIuMTYiIHN0cm9rZT0iIzVmZDRmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xOCIgc3Ryb2tlLXdpZHRoPSI0NCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8dXNlIGhyZWY9IiNib25lIiBmaWxsPSIjNWZkNGZmIiBmaWxsLW9wYWNpdHk9Ii4yMiIgc3Ryb2tlPSIjNWZkNGZmIiBzdHJva2Utb3BhY2l0eT0iLjMiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHVzZSBocmVmPSIjYm9uZSIgZmlsbD0idXJsKCNibikiIHN0cm9rZT0iI2JmZTlmYiIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPjwvc3ZnPg==">Bonesle</h1><p>Find today’s mystery bone. The redder your guess, the closer it is. A new bone appears at midnight.</p></header>
-<section id="left"><form id="f"><input id="q" list="names" placeholder="Type a bone, e.g. femur" autocomplete="off" maxlength="60" spellcheck="false" autocapitalize="none" aria-label="Your guess"><datalist id="names"></datalist><button>Guess</button></form><div id="msg" role="status"></div><div><button id="bc" aria-pressed="true">Closest first</button> <button id="bo" aria-pressed="false">Guess order</button></div><ol id="list"></ol></section>
+<section id="left"><div><button id="bc" aria-pressed="true">Closest first</button> <button id="bo" aria-pressed="false">Guess order</button></div>
+<form id="f"><input id="q" list="names" placeholder="Type a bone, e.g. femur" autocomplete="off" maxlength="60" spellcheck="false" autocapitalize="none" aria-label="Your guess"><datalist id="names"></datalist><button>Guess</button></form><div id="msg" role="status"></div><ol id="list"></ol></section>
 <div id="mid"><div id="view" tabindex="0" aria-label="3D skeleton. Arrow keys rotate, plus and minus zoom.">
-<div class="mk" aria-hidden="true">R &nbsp;AP VIEW</div></div><div id="tools"><button id="move" aria-pressed="false">Pan</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button></div></div>
+<div class="mk" aria-hidden="true">R &nbsp;AP VIEW</div></div><div id="tools"><button id="move" aria-pressed="false">Pan</button><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button></div>
+<p class="hint">Drag to rotate · scroll or pinch to zoom · right-drag or Pan to move</p></div>
 <aside id="right">
-<div class="card"><strong>Today</strong><div id="today"></div><p class="wc"></p></div>
-<div class="card"><strong>Colour key</strong><ul class="key"><li><span class="dot" style="background:#ff2a3d"></span>Very close or touching</li><li><span class="dot" style="background:#ff7a2e"></span>Getting near</li><li><span class="dot" style="background:#fff3a0"></span>Far away</li><li><span class="dot" style="background:#3dff9a"></span>Found it</li><li><span class="dot" style="background:#b4d4e6"></span>Not guessed yet</li></ul></div>
-<p class="bar"><button id="how" type="button"><span class="qm" aria-hidden="true">?</span>How to play</button><button id="fb" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Feedback</button></p><button id="show" hidden>View stats</button>
+
+<div id="actions"><p class="bar"><button id="how" type="button"><span class="qm" aria-hidden="true">?</span>How to play</button><button id="fb" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Feedback</button></p><button id="show" type="button">Statistics</button></div>
 <aside class="donate" hidden><h3>Enjoying Bonesle?</h3><p>Help keep Bonesle free and support its continued development. Contributions go towards domain costs, maintenance and new features.</p><a class="pill" target="_blank" rel="noopener noreferrer">Support Bonesle <span aria-hidden="true">☕</span></a><small>Completely optional. The game remains free.</small></aside>
-<div class="fine2"><p>Drag to rotate. Scroll, pinch or double-click to zoom in on the spot you point at. Right-drag or two-finger drag to move, or turn on Pan to drag the view around. Tap a guess to zoom to it. Left and right bones count as one, and repeated bones (ribs, vertebrae, finger and toe bones) are grouped.</p><p style="font-size:.8rem">Skeleton model: <a href="https://github.com/LluisV/Z-Anatomy" style="color:inherit">Z-Anatomy</a> (CC BY-SA 4.0), derived from BodyParts3D (CC BY-SA 2.1 Japan). Simplified and recoloured for this game.</p><p style="font-size:.8rem">© 2026 Bonesle. Game design, code and branding by Bonesle. The skeleton model remains under its own licence, credited above.</p></div>
+<div class="fine2"><p style="font-size:.8rem">Skeleton model: <a href="https://github.com/LluisV/Z-Anatomy" style="color:inherit">Z-Anatomy</a> (CC BY-SA 4.0), derived from BodyParts3D (CC BY-SA 2.1 Japan). Simplified and recoloured for this game.</p><p style="font-size:.8rem">© 2026 Bonesle. Game design, code and branding by Bonesle. The skeleton model remains under its own licence, credited above.</p></div>
 </aside>
-<dialog id="win" aria-labelledby="wt"><h2 id="wt"></h2><p>Come back tomorrow for a new bone.</p><p class="wc"></p><div id="stats"></div><aside class="donate" hidden><h3>Enjoying Bonesle?</h3><p>Help keep Bonesle free and support its continued development. Contributions go towards domain costs, maintenance and new features.</p><a class="pill" target="_blank" rel="noopener noreferrer">Support Bonesle <span aria-hidden="true">☕</span></a><small>Completely optional. The game remains free.</small></aside><button id="close">Close</button></dialog><dialog id="help" aria-labelledby="ht"><h2 id="ht">How to play</h2>
+<dialog id="win" aria-labelledby="wt"><h2 id="wt"></h2><p id="wsub">Come back tomorrow for a new bone.</p><p class="wc"></p><div id="stats"></div><aside class="donate" hidden><h3>Enjoying Bonesle?</h3><p>Help keep Bonesle free and support its continued development. Contributions go towards domain costs, maintenance and new features.</p><a class="pill" target="_blank" rel="noopener noreferrer">Support Bonesle <span aria-hidden="true">☕</span></a><small>Completely optional. The game remains free.</small></aside><button id="close">Close</button></dialog><dialog id="help" aria-labelledby="ht"><h2 id="ht">How to play</h2>
 <p>Find today’s mystery bone. Everyone gets the same bone, and a new one appears at midnight.</p>
 <ul>
 <li>Type a bone name and press <b>Guess</b>. You can guess as many times as you like.</li>
@@ -81,7 +82,7 @@ textarea,select{font:inherit;color:var(--ink);background:rgba(8,26,35,.75);borde
 <li>Your guesses are listed below the box. Sort them by <b>closest first</b> or in the order you guessed them, and tap one to zoom to it.</li>
 </ul>
 <p><b>Moving around:</b> drag to rotate, scroll or pinch to zoom in on a spot, and use Pan (or right-drag, or two fingers) to move the view.</p>
-<p><b>Stats:</b> after you win, you can see your streak (days in a row), today’s guesses and your average. They are saved in this browser on your device, so there’s no account, but clearing your browser data resets them.</p>
+<p><b>Stats:</b> press <b>Statistics</b> at any time, or win a game, to see your streak (days in a row), today’s guesses and your average. They are saved in this browser on your device, so there’s no account, but clearing your browser data resets them.</p>
 <button id="hclose" type="button">Got it</button></dialog><dialog id="fbd" aria-labelledby="fbt"><h2 id="fbt">Send feedback</h2>
 <form id="fbform" novalidate>
 <label for="fbk">What is it about?</label><select id="fbk" name="kind"><option>Bug or something broken</option><option>Suggestion</option><option>Anatomy looks wrong or confusing</option><option>Something else</option></select>
@@ -136,7 +137,7 @@ if(won)m=`Correct: ${answer}. Come back tomorrow for a new bone.`;else if(l){m=l
 $('msg').textContent=m;$('q').disabled=won;
 const days=Object.keys(S.hist).map(Number);let d=S.hist[today]?today:today-1,streak=0;while(S.hist[d]){streak++;d--}
 const avg=days.length?(days.reduce((a,k)=>a+S.hist[k],0)/days.length).toFixed(1):0;
-$('show').hidden=!won;$('wt').textContent=`Correct: ${answer}`;$('stats').innerHTML=$('today').innerHTML=`<div><b>${streak}</b>day streak</div><div><b>${g.length}</b>guesses today</div><div><b>${avg}</b>average over ${days.length} game${days.length==1?'':'s'}</div>`;
+$('wt').textContent=won?`Correct: ${answer}`:'Statistics';$('wsub').hidden=!won;$('stats').innerHTML=`<div><b>${streak}</b>day streak</div><div><b>${g.length}</b>guesses today</div><div><b>${avg}</b>average over ${days.length} game${days.length==1?'':'s'}</div>`;
 }
 const ORD={first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10,eleventh:11,twelfth:12};
 const tr=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\b/g,m=>ORD[m]).replace(/\b(\d+)(st|nd|rd|th)\b/g,'$1').replace(/\bphalanx\b/g,'phalanges').replace(/\bvertebrae\b/g,'vertebra').replace(/\bribs\b/g,'rib').replace(/\b(metacarpal|metatarsal)s\b/g,'$1').replace(/\b(of|the)\b/g,' ').replace(/\s+/g,' ').trim();
@@ -205,7 +206,7 @@ async function shrink(f){if(f.size<1.5e6&&/^image\/(png|jpeg|webp)$/.test(f.type
 $('fbfiles').onchange=async e=>{const list=[...e.target.files];e.target.value='';fbMsg('');
  for(const f of list){if(FBK.files.length>=FB_MAX){fbMsg(`You can attach up to ${FB_MAX} screenshots.`,1);break}
   if(!f.type.startsWith('image/')){fbMsg('Only image files can be attached.',1);continue}
-  const g=await shrink(f);if(g.size>4e6){fbMsg('That image is too large to attach.',1);continue}FBK.files.push(g)}fbRender()};
+  fbMsg('Preparing screenshot\u2026');const g=await shrink(f);fbMsg('');if(g.size>4e6){fbMsg('That image is too large to attach.',1);continue}FBK.files.push(g)}fbRender()};
 $('fb').onclick=()=>{fbMsg('');openDlg($('fbd'))};$('fbcancel').onclick=()=>closeDlg($('fbd'));
 $('fbform').onsubmit=async e=>{e.preventDefault();const f=$('fbform'),msg=f.message.value.trim();
  if(f._honey.value)return;
