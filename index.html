@@ -14,11 +14,11 @@
 :root{--bg:#03080c;--ink:#d3eefb;--soft:#7ea5ba;--line:#17404f;--card:#071319;--glow:#5fd4ff;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(1100px 650px at 25% 0,#0b2431 0,transparent 62%),var(--bg);color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif}
-main{display:grid;grid-template-columns:340px minmax(0,1fr) 300px;grid-template-areas:"top mid right" "left mid right";grid-template-rows:auto 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
-#top{grid-area:top}#left{grid-area:left;min-width:0}#mid{grid-area:mid;min-width:0;display:flex;flex-direction:column;gap:12px}#right{grid-area:right;display:flex;flex-direction:column;gap:14px;min-width:0}
+main{display:grid;grid-template-columns:340px minmax(0,1fr) 300px;grid-template-areas:"top top top" "left mid right";grid-template-rows:auto 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
+#top{grid-area:top;text-align:center}#top h1{margin:0;justify-content:center}#top p{max-width:900px;margin:6px auto 0!important}#left{grid-area:left;min-width:0}#mid{grid-area:mid;min-width:0;display:flex;flex-direction:column;gap:12px}#right{grid-area:right;display:flex;flex-direction:column;gap:14px;min-width:0}
 #actions{display:contents}
 @media(max-width:1000px){main{display:flex;flex-direction:column;gap:10px}#right{display:contents}#top{order:1}#actions{order:2;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#actions .bar{display:contents;margin:0}#actions button{min-width:0;min-height:44px;padding:8px 4px;font-size:14px;text-align:center;white-space:nowrap}@media(max-width:400px){#actions .qm,#actions svg{display:none}}#actions .qm{width:18px;height:18px;margin-right:5px;font-size:12px}#actions svg{margin-right:5px!important}#mid{order:3}#left{order:4}#right>.donate{order:5}.fine2{order:6}#list{max-height:none!important}}
-#view{position:relative;height:clamp(380px,calc(100vh - 215px),820px);background:radial-gradient(ellipse at 50% 42%,#10374d 0,#051722 52%,#010508 100%);border:1px solid #1d5870;border-radius:10px;box-shadow:0 0 24px rgba(40,150,200,.25),inset 0 0 60px rgba(0,0,0,.65);overflow:hidden;touch-action:none;cursor:grab}
+#view{position:relative;height:clamp(380px,calc(100vh - 318px),820px);background:radial-gradient(ellipse at 50% 42%,#10374d 0,#051722 52%,#010508 100%);border:1px solid #1d5870;border-radius:10px;box-shadow:0 0 24px rgba(40,150,200,.25),inset 0 0 60px rgba(0,0,0,.65);overflow:hidden;touch-action:none;cursor:grab}
 @media(max-width:760px){#view{height:58vh}}
 #view::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(120,200,255,.04) 0 1px,transparent 1px 3px)}
 .mk{position:absolute;left:14px;top:12px;font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--glow);opacity:.85;pointer-events:none;text-shadow:0 0 8px rgba(95,212,255,.7)}
@@ -32,7 +32,7 @@ h1{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:2rem;letter
 p{margin:6px 0;color:var(--soft)}a{color:var(--glow)}
 form{display:flex;gap:8px;margin:14px 0 6px}#left form{margin:10px 0 6px}#top p{margin:4px 0 0}input{flex:1;min-width:0}
 #msg{min-height:3em;color:var(--ink);font-weight:700}
-ol{list-style:none;padding:0;margin:10px 0}#list{max-height:calc(100vh - 300px);overflow:auto;padding-right:4px;margin-bottom:0}li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:4px}
+ol{list-style:none;padding:0;margin:10px 0}#list{max-height:calc(100vh - 400px);overflow:auto;padding-right:4px;margin-bottom:0}li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:4px}
 li i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}li small{margin-left:auto;color:var(--soft);font-family:ui-monospace,Menlo,monospace}
 dialog{background:var(--card);color:var(--ink);border:1px solid #1d5870;border-radius:12px;padding:20px;width:min(360px,92vw);text-align:center;box-shadow:0 0 40px rgba(60,170,220,.3)}dialog{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .25s ease,transform .25s ease}dialog.show{opacity:1;transform:none}
 dialog::backdrop{background:#000c;opacity:0;transition:opacity .25s ease}dialog.show::backdrop{opacity:1}
@@ -199,6 +199,8 @@ if(/^https:\/\//.test(DONATE_URL))document.querySelectorAll('.donate').forEach(d
 // Feedback form. Messages and screenshots are emailed to you by FormSubmit (free; players need no account).
 // Put your email address, or your FormSubmit alias, between the quotes. Leave empty to keep feedback switched off.
 const FEEDBACK_TO='el/zirima';
+// Optional but more reliable: a free Web3Forms access key (web3forms.com). When set, the written message goes through Web3Forms and FormSubmit only carries screenshots.
+const W3F_KEY='9fa221af-6af0-450d-aa73-568a8fa79d47';
 const FBK={files:[]},FB_MAX=3,FB_TOTAL=9e6;
 function fbMsg(t,bad){const m=$('fbmsg');m.textContent=t;m.style.color=bad?'#ff6b5e':''}
 function fbRender(){const t=$('fbthumbs');t.textContent='';FBK.files.forEach((f,i)=>{const d=document.createElement('div');d.className='thumb';const im=new Image();im.alt='Screenshot '+(i+1);im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);const b=document.createElement('button');b.type='button';b.textContent='\u00d7';b.setAttribute('aria-label','Remove screenshot '+(i+1));b.onclick=()=>{FBK.files.splice(i,1);fbRender()};d.append(im,b);t.append(d)})}
@@ -210,28 +212,31 @@ $('fbfiles').onchange=async e=>{const list=[...e.target.files];e.target.value=''
 $('fb').onclick=()=>{fbMsg('');openDlg($('fbd'))};$('fbcancel').onclick=()=>closeDlg($('fbd'));
 $('fbform').onsubmit=async e=>{e.preventDefault();const f=$('fbform'),msg=f.message.value.trim();
  if(f._honey.value)return;
- if(msg.length<5)return fbMsg('Please write a few words about what happened or what you\u2019d like to see.',1);
+ if(msg.length<3)return fbMsg('Please write a few words about what happened or what you\u2019d like to see.',1);
  if(f.email.value&&!f.email.checkValidity())return fbMsg('That email address doesn\u2019t look right. You can also leave it empty.',1);
  if(FBK.files.reduce((a,x)=>a+x.size,0)>FB_TOTAL)return fbMsg('The screenshots are too large together. Remove one.',1);
- if(!FEEDBACK_TO)return fbMsg('Feedback isn\u2019t switched on for this site yet.',1);
+ if(!FEEDBACK_TO&&!W3F_KEY)return fbMsg('Feedback isn\u2019t switched on for this site yet.',1);
  let last=0;try{last=+localStorage.getItem('bonesle-fb')||0}catch(x){}
  if(Date.now()-last<20000)return fbMsg('Please wait a moment before sending another.',1);
  const id=Math.random().toString(36).slice(2,8).toUpperCase(),kind=f.kind.value,email=f.email.value.trim(),ctx=`game day ${today}, ${S.g.length} guesses, ${innerWidth}x${innerHeight}, ${navigator.userAgent}`,files=FBK.files.slice();
  const fields={kind,message:msg,context:ctx,reference:id,screenshots:String(files.length),_captcha:'false',_template:'table'};if(email)fields.email=email;
- const post=async(url,opts)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{return await fetch(url,{method:'POST',signal:c.signal,...opts})}finally{clearTimeout(t)}};
+ const post=async(url,opts,ms=15000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{method:'POST',signal:c.signal,...opts})}finally{clearTimeout(t)}};
  $('fbsend').disabled=true;fbMsg('Sending\u2026');
  // Step 1: plain-text message through the JSON endpoint, so we can see whether it was accepted
- let ok=false;
- try{const r=await post('https://formsubmit.co/ajax/'+FEEDBACK_TO,{headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...fields,_subject:`Bonesle feedback [${id}]: ${kind}`})});const j=await r.json().catch(()=>({}));ok=r.ok&&(j.success===true||j.success==='true')}catch(x){}
- // Step 2: screenshots (and, if step 1 couldn't be confirmed, the full message too) through the file-upload endpoint, which can't be read back
- let sent2=true;
- if(files.length||!ok){const fd=new FormData();for(const k in(ok?{reference:id,_captcha:'false',_template:'table'}:fields))fd.append(k,(ok?{reference:id,_captcha:'false',_template:'table'}:fields)[k]);
+ let ok=false,why='',tried2=false,sent2=true;
+ const plain={kind,message:msg,context:ctx,reference:id,screenshots:String(files.length)};if(email)plain.email=email;
+ try{
+  if(W3F_KEY){const r=await post('https://api.web3forms.com/submit',{headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F_KEY,subject:`Bonesle feedback [${id}]: ${kind}`,from_name:'Bonesle feedback',botcheck:'',...plain})});const j=await r.json().catch(()=>({}));ok=r.ok&&j.success===true}
+  else{const r=await post('https://formsubmit.co/ajax/'+FEEDBACK_TO,{headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...fields,_subject:`Bonesle feedback [${id}]: ${kind}`})});const j=await r.json().catch(()=>({}));ok=r.ok&&(j.success===true||j.success==='true')}
+ }catch(x){why=x&&x.name==='AbortError'?'timeout':'blocked';console.warn('Feedback step 1 failed:',x)}
+ // Step 2: screenshots (and, if step 1 couldn't be confirmed, the full message too) through FormSubmit's file-upload endpoint, which can't be read back
+ if(FEEDBACK_TO&&(files.length||!ok)){tried2=true;const base=ok?{reference:id,_captcha:'false',_template:'table'}:fields,fd=new FormData();for(const k in base)fd.append(k,base[k]);
   fd.append('_subject',ok?`Bonesle screenshots [${id}]`:`Bonesle feedback [${id}]: ${kind}`);files.forEach((x,i)=>fd.append('attachment'+(i+1),x,x.name));
-  try{await post('https://formsubmit.co/'+FEEDBACK_TO,{body:fd,mode:'no-cors'})}catch(x){sent2=false}}
- try{localStorage.setItem('bonesle-fb',String(Date.now()))}catch(x){}
- if(ok&&sent2){f.reset();FBK.files=[];fbRender();fbMsg(files.length?'Thank you! Your feedback was received. The screenshots arrive separately.':'Thank you! Your feedback was received.')}
- else if(sent2){f.reset();FBK.files=[];fbRender();fbMsg('We sent your feedback but couldn\u2019t confirm it arrived. If it\u2019s important, please try again later.')}
- else fbMsg('Couldn\u2019t send. Check your connection and try again.',1);
+  try{await post('https://formsubmit.co/'+FEEDBACK_TO,{body:fd,mode:'no-cors'},files.length?30000:15000)}catch(x){sent2=false;if(!why)why=x&&x.name==='AbortError'?'timeout':'blocked';console.warn('Feedback step 2 failed:',x)}}
+ if(ok||(tried2&&sent2))try{localStorage.setItem('bonesle-fb',String(Date.now()))}catch(x){}
+ if(ok&&sent2){f.reset();FBK.files=[];fbRender();fbMsg(files.length&&FEEDBACK_TO?'Thank you! Your feedback was received. The screenshots arrive separately.':'Thank you! Your feedback was received.')}
+ else if(tried2&&sent2){f.reset();FBK.files=[];fbRender();fbMsg('We sent your feedback but couldn\u2019t confirm it arrived. If it\u2019s important, please try again later.')}
+ else fbMsg(navigator.onLine===false?'You appear to be offline. Please reconnect and try again.':why==='timeout'?'The feedback service is taking too long to respond. It may still arrive, but please try again in a few minutes.':'Couldn\u2019t reach the feedback service. It may be busy, or blocked by a browser extension. Please try again in a few minutes.',1);
  $('fbsend').disabled=false};
 // Dialogs fade in and out
 function openDlg(d){if(d.open)return;d.showModal();d.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add('show');d.scrollTop=0}))}
